@@ -1,0 +1,81 @@
+# yaml-language-server: $schema=https://taskfile.dev/schema.json
+
+version: '3'
+
+silent: true
+
+vars:
+  BINARY_NAME: chatxpy
+  DIST_DIR: dist
+  VERSION_FILE: src/chatxpy/_version.py
+  CLEANUP_DIRS:
+    - .idea
+    - .vscode
+  CLEANUP_FILES:
+    - .DS_Store
+    - Desktop.ini
+    - Thumbs.db
+  VERSION:
+    sh: |
+      v=$(git tag --sort=-creatordate 2>/dev/null | head -n1)
+      echo "${v:-dev}"
+
+tasks:
+  default:
+    cmds:
+      - task --list
+
+  sync:
+    aliases: [s]
+    desc: "Install/sync project dependencies with uv"
+    cmds:
+      - uv sync
+
+  build:
+    aliases: [b]
+    desc: "Build a standalone binary for the current platform with PyInstaller"
+    cmds:
+      - uv sync
+      - python3 scripts/write_version.py "{{.VERSION}}" "{{.VERSION_FILE}}"
+      - defer: rm -f {{.VERSION_FILE}}
+      - >-
+        uv run pyinstaller --onefile --clean --noconfirm
+        --name {{.BINARY_NAME}}
+        --distpath {{.DIST_DIR}}
+        --workpath build
+        --specpath build
+        src/chatxpy/__main__.py
+
+  run:
+    aliases: [r]
+    desc: "Run (pass extra flags with: task run -- -debug)"
+    cmds:
+      - uv run chatxpy {{.CLI_ARGS}}
+
+  debug:
+    aliases: [d]
+    desc: "Run with verbose debug output (pass extra flags with: task debug -- -subject hi)"
+    cmds:
+      - uv run chatxpy -debug {{.CLI_ARGS}}
+
+  test:
+    aliases: [t]
+    desc: "Run the test suite"
+    cmds:
+      - uv run pytest {{.CLI_ARGS}}
+
+  version:
+    aliases: [v]
+    desc: "Show version information"
+    cmds:
+      - uv run chatxpy -v
+
+  cleanup:
+    aliases: [c]
+    desc: "Remove temporary and unnecessary files"
+    platforms: [darwin, linux]
+    cmds:
+      - for: { var: CLEANUP_DIRS }
+        cmd: find . -type d -name "{{.ITEM}}" -print -prune -exec rm -rf {} +
+      - for: { var: CLEANUP_FILES }
+        cmd: find . -name "{{.ITEM}}" -print -delete

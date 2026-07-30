@@ -1,13 +1,37 @@
 [project]
 name = "chatxpy"
-version = "0.1.0"
+version = "0.0.2"
 description = "A lightweight Python tool for sending messages to Webex, MS Teams, and Slack."
 readme = "README.md"
 authors = [
     { name = "sig9", email = "sig9@sig9.org" }
 ]
+maintainers = [
+    { name = "sig9", email = "sig9@sig9.org" }
+]
+license = "MIT"
+license-files = ["LICENSE"]
 requires-python = ">=3.13"
 dependencies = []
+keywords = ["cli", "webex", "microsoft-teams", "slack", "notification", "chatops"]
+classifiers = [
+    "Development Status :: 4 - Beta",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "Intended Audience :: System Administrators",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Programming Language :: Python :: 3.13",
+    "Programming Language :: Python :: 3 :: Only",
+    "Topic :: Communications :: Chat",
+    "Topic :: System :: Systems Administration",
+    "Topic :: Utilities",
+]
+
+[project.urls]
+Homepage = "https://github.com/sig9org/chatxpy"
+Repository = "https://github.com/sig9org/chatxpy"
+Issues = "https://github.com/sig9org/chatxpy/issues"
 
 [project.scripts]
 chatxpy = "chatxpy:main"

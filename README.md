@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/chatxgo.png" alt="chatxpy">
+  <img src="https://raw.githubusercontent.com/sig9org/chatxpy/main/assets/chatxgo.png" alt="chatxpy">
 </p>
 
 # chatxpy
@@ -146,6 +146,18 @@ Notable pitfalls:
 - **Tables are unsupported everywhere** — Webex, Teams, and Slack all lack table rendering in the message formats chatxpy uses.
 - **Teams (Adaptive Cards) has the narrowest subset**: only bold, italic, lists, and links render; headings, blockquotes, code blocks, horizontal rules, and tables are all shown as plain/literal text or dropped.
 
+## Installation
+
+```sh
+pip install chatxpy
+# or, without installing it into your environment:
+uvx chatxpy -subject "Deploy done" -body "**v1.2.3** shipped"
+```
+
+This installs the `chatxpy` console script plus the `chatxpy`/`chatxpy.notify` library. See [Releasing to PyPI](#releasing-to-pypi) below for how new versions are published.
+
+A standalone PyInstaller binary (no Python interpreter required) is also available from [GitHub Releases](https://github.com/sig9org/chatxpy/releases); see `task build` below to build one yourself.
+
 ## Development
 
 Requires Python 3.13+ and [uv](https://docs.astral.sh/uv/).
@@ -159,6 +171,17 @@ task debug   # run from source with -debug
 ```
 
 PyInstaller does not cross-compile: `task build` only produces a binary for the platform it runs on. Build on each target OS (e.g. via a CI matrix) to release for multiple platforms.
+
+## Releasing to PyPI
+
+1. Bump `version` in `pyproject.toml` (uv's build backend does not derive it from git tags) and commit.
+2. Tag the release: `git tag vX.Y.Z && git push origin vX.Y.Z`.
+3. `task dist` — builds the sdist and wheel into `dist/`.
+4. `task dist:check` — validates the package metadata/long description with `twine check`.
+5. `task publish:test` — uploads to [TestPyPI](https://test.pypi.org/) first, to dry-run the release.
+6. `task publish` — uploads to PyPI. **This is irreversible**: a given version number can never be re-uploaded, even if deleted.
+
+`task publish`/`task publish:test` read credentials from `UV_PUBLISH_TOKEN` (a PyPI/TestPyPI API token), or use PyPI's [trusted publishing](https://docs.pypi.org/trusted-publishers/) from CI with no token at all.
 
 ## License
 

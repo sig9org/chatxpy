@@ -4,6 +4,7 @@
 # chatxpy local secrets / generated files
 config.ini
 src/chatxpy/_version.py
+/release/
 
 # Windows
 Desktop.ini

@@ -6,7 +6,11 @@ silent: true
 
 vars:
   BINARY_NAME: chatxpy
-  DIST_DIR: dist
+  # PyInstaller binary output. Kept separate from PKG_DIR: `uv build`/`uv publish`
+  # default to `dist/`, and mixing the standalone binary in there would make
+  # `uv publish` (which globs dist/*) pick up the wrong files.
+  RELEASE_DIR: release
+  PKG_DIR: dist
   VERSION_FILE: src/chatxpy/_version.py
   CLEANUP_DIRS:
     - .idea
@@ -41,7 +45,7 @@ tasks:
       - >-
         uv run pyinstaller --onefile --clean --noconfirm
         --name {{.BINARY_NAME}}
-        --distpath {{.DIST_DIR}}
+        --distpath {{.RELEASE_DIR}}
         --workpath build
         --specpath build
         src/chatxpy/__main__.py
@@ -69,6 +73,34 @@ tasks:
     desc: "Show version information"
     cmds:
       - uv run chatxpy -v
+
+  dist:
+    aliases: [pkg]
+    desc: "Build the sdist and wheel for PyPI into {{.PKG_DIR}}/ (bump [project].version in pyproject.toml first)"
+    cmds:
+      - rm -rf {{.PKG_DIR}}
+      - uv build --out-dir {{.PKG_DIR}}
+
+  dist:check:
+    desc: "Validate the built sdist/wheel metadata (long description, etc.) before publishing"
+    deps: [dist]
+    cmds:
+      - uv run --with twine twine check {{.PKG_DIR}}/*
+
+  publish:
+    desc: >-
+      Upload {{.PKG_DIR}}/* to PyPI (irreversible: a given version can never be
+      re-uploaded). Requires UV_PUBLISH_TOKEN, or PyPI trusted publishing from CI.
+      Run `task dist:check` first.
+    deps: [dist:check]
+    cmds:
+      - uv publish {{.PKG_DIR}}/*
+
+  publish:test:
+    desc: "Upload {{.PKG_DIR}}/* to TestPyPI instead, to dry-run the release"
+    deps: [dist:check]
+    cmds:
+      - uv publish --publish-url https://test.pypi.org/legacy/ {{.PKG_DIR}}/*
 
   cleanup:
     aliases: [c]
